@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1080" width="1440" height="1080" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <rect width="1440" height="1080" fill="#F1F5F9"/>
+  <rect x="0" y="0" width="1440" height="64" fill="#FFFFFF"/>
+  <line x1="0" y1="64" x2="1440" y2="64" stroke="#E2E8F0"/>
+  <text x="22" y="39" font-size="15" font-weight="700" fill="#0F172A">D3  Portal Profil &amp; Biodata Mahasiswa</text>
+  <text x="1350" y="39" font-size="13" font-weight="600" fill="#0F172A" text-anchor="end">Logout</text>
+  <!-- Panel -->
+  <rect x="320" y="88" width="800" height="940" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="350" y="135" font-size="26" font-weight="700" fill="#0F172A">Tambah Biodata</text>
+  <text x="1090" y="135" font-size="13" font-weight="600" fill="#2563EB" text-anchor="end">← Kembali</text>
+  <text x="350" y="158" font-size="13" fill="#64748B">Lengkapi formulir di bawah untuk menyimpan data mahasiswa.</text>
+
+  <!-- Section 01 -->
+  <text x="350" y="200" font-size="16" font-weight="700" fill="#0F172A">01 — Identitas Mahasiswa</text>
+  <line x1="350" y1="210" x2="1090" y2="210" stroke="#E2E8F0"/>
+  <text x="350" y="240" font-size="14" font-weight="600" fill="#0F172A">NIM <tspan fill="#DC2626">*</tspan></text>
+  <text x="730" y="240" font-size="14" font-weight="600" fill="#0F172A">Nama Lengkap <tspan fill="#DC2626">*</tspan></text>
+  <rect x="350" y="250" width="340" height="44" rx="9" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="363" y="278" font-size="13" fill="#64748B">D32021001</text>
+  <rect x="730" y="250" width="340" height="44" rx="9" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="743" y="278" font-size="13" fill="#94A3B8">Nama lengkap mahasiswa</text>
+  <text x="350" y="312" font-size="12" fill="#DC2626">✕ NIM tersebut sudah terdaftar.</text>
+
+  <!-- Section 02 -->
+  <text x="350" y="360" font-size="16" font-weight="700" fill="#0F172A">02 — Program Studi &amp; Data Pribadi</text>
+  <line x1="350" y1="370" x2="1090" y2="370" stroke="#E2E8F0"/>
+  <text x="350" y="400" font-size="14" font-weight="600" fill="#0F172A">Program Studi <tspan fill="#DC2626">*</tspan></text>
+  <text x="730" y="400" font-size="14" font-weight="600" fill="#0F172A">Tanggal Lahir <tspan fill="#DC2626">*</tspan></text>
+  <rect x="350" y="410" width="340" height="44" rx="9" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="363" y="438" font-size="13" fill="#94A3B8">-- Pilih Program Studi --</text>
+  <text x="672" y="438" font-size="12" fill="#64748B">▾</text>
+  <rect x="730" y="410" width="340" height="44" rx="9" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="743" y="438" font-size="13" fill="#94A3B8">yyyy-mm-dd</text>
+  <text x="350" y="485" font-size="14" font-weight="600" fill="#0F172A">Jenis Kelamin <tspan fill="#DC2626">*</tspan></text>
+  <circle cx="358" cy="505" r="8" fill="#FFFFFF" stroke="#E2E8F0"/><circle cx="358" cy="505" r="4" fill="#2563EB"/>
+  <text x="376" y="511" font-size="13.5" fill="#0F172A">Laki-laki</text>
+  <circle cx="500" cy="505" r="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="518" y="511" font-size="13.5" fill="#0F172A">Perempuan</text>
+
+  <!-- Section 03 -->
+  <text x="350" y="560" font-size="16" font-weight="700" fill="#0F172A">03 — Kontak &amp; Alamat</text>
+  <line x1="350" y1="570" x2="1090" y2="570" stroke="#E2E8F0"/>
+  <text x="350" y="600" font-size="14" font-weight="600" fill="#0F172A">No. HP / WhatsApp <tspan fill="#DC2626">*</tspan></text>
+  <text x="730" y="600" font-size="14" font-weight="600" fill="#0F172A">Alamat <tspan fill="#DC2626">*</tspan></text>
+  <rect x="350" y="610" width="340" height="44" rx="9" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="363" y="638" font-size="13" fill="#94A3B8">08xxxxxxxxxx</text>
+  <rect x="730" y="610" width="340" height="96" rx="9" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="743" y="638" font-size="13" fill="#94A3B8">Alamat lengkap</text>
+
+  <!-- Section 04 -->
+  <text x="350" y="750" font-size="16" font-weight="700" fill="#0F172A">04 — Foto Profil</text>
+  <line x1="350" y1="760" x2="1090" y2="760" stroke="#E2E8F0"/>
+  <rect x="350" y="775" width="720" height="90" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="710" y="815" font-size="14" font-weight="600" fill="#0F172A" text-anchor="middle">Klik atau tarik file ke sini untuk mengunggah foto</text>
+  <text x="710" y="840" font-size="12" fill="#64748B" text-anchor="middle">JPG, JPEG, atau PNG · maksimal 2MB</text>
+
+  <!-- Footer -->
+  <line x1="350" y1="930" x2="1090" y2="930" stroke="#E2E8F0"/>
+  <rect x="830" y="950" width="160" height="44" rx="9" fill="#2563EB"/>
+  <text x="910" y="978" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="middle">Simpan Biodata</text>
+  <rect x="1000" y="950" width="90" height="44" rx="9" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="1045" y="978" font-size="14" font-weight="600" fill="#0F172A" text-anchor="middle">Batal</text>
+  <text x="710" y="1035" font-size="11" fill="#94A3B8" text-anchor="middle">Desktop 1440px · Field dikelompokkan per section · Label permanen · State Error ditampilkan pada NIM</text>
+</svg>

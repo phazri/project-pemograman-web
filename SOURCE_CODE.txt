@@ -1,0 +1,806 @@
+==============================================================================
+SOURCE CODE REFERENSI - UTS PEMROGRAMAN WEB
+Portal Profil & Biodata Mahasiswa D3 (Laravel)
+Gunakan sebagai referensi untuk tulisan tangan, lalu scan menjadi PDF.
+==============================================================================
+
+
+##############################################################################
+FILE: routes/web.php
+##############################################################################
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BiodataController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return redirect()->route('biodata.index');
+});
+
+// Modul Autentikasi
+Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Modul Biodata — seluruh rute dilindungi middleware auth
+Route::middleware('auth')->group(function () {
+    Route::resource('biodata', BiodataController::class)
+        ->parameters(['biodata' => 'biodata']);
+});
+
+
+##############################################################################
+FILE: app/Http/Controllers/AuthController.php
+##############################################################################
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class AuthController extends Controller
+{
+    /**
+     * Tampilkan form login.
+     */
+    public function showLoginForm()
+    {
+        if (Auth::check()) {
+            return redirect()->route('biodata.index');
+        }
+
+        return view('auth.login');
+    }
+
+    /**
+     * Proses autentikasi menggunakan Auth::attempt().
+     */
+    public function login(Request $request)
+    {
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'password.required' => 'Password wajib diisi.',
+        ]);
+
+        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            $request->session()->regenerate();
+
+            return redirect()->intended(route('biodata.index'))
+                ->with('success', 'Selamat datang, '.Auth::user()->name.'!');
+        }
+
+        return back()
+            ->withErrors(['email' => 'Email atau password yang Anda masukkan salah.'])
+            ->withInput($request->only('email', 'remember'));
+    }
+
+    /**
+     * Logout: hapus session aktif dan regenerasi token CSRF.
+     */
+    public function logout(Request $request)
+    {
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')->with('success', 'Anda telah berhasil logout.');
+    }
+}
+
+
+##############################################################################
+FILE: app/Http/Controllers/BiodataController.php
+##############################################################################
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\BiodataRequest;
+use App\Models\Biodata;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+
+class BiodataController extends Controller
+{
+    /**
+     * Daftar/kartu biodata mahasiswa.
+     */
+    public function index(Request $request)
+    {
+        $query = Biodata::query();
+
+        if ($request->filled('q')) {
+            $search = $request->string('q')->trim();
+            $query->where(function ($w) use ($search) {
+                $w->where('nim', 'like', "%{$search}%")
+                  ->orWhere('nama_lengkap', 'like', "%{$search}%")
+                  ->orWhere('program_studi', 'like', "%{$search}%");
+            });
+        }
+
+        $biodatas = $query->latest()->paginate(9)->withQueryString();
+
+        return view('biodata.index', compact('biodatas'));
+    }
+
+    public function create()
+    {
+        return view('biodata.create', ['programStudi' => $this->programStudi()]);
+    }
+
+    /**
+     * Simpan biodata baru. Hanya field hasil validasi yang dipakai.
+     */
+    public function store(BiodataRequest $request)
+    {
+        $data = $request->validated();
+        $data['user_id'] = Auth::id();
+
+        if ($request->hasFile('foto')) {
+            $data['foto'] = $request->file('foto')->store('foto-biodata', 'public');
+        }
+
+        Biodata::create($data);
+
+        return redirect()->route('biodata.index')->with('success', 'Data biodata berhasil disimpan.');
+    }
+
+    public function show(Biodata $biodata)
+    {
+        return view('biodata.show', compact('biodata'));
+    }
+
+    public function edit(Biodata $biodata)
+    {
+        return view('biodata.edit', [
+            'biodata' => $biodata,
+            'programStudi' => $this->programStudi(),
+        ]);
+    }
+
+    /**
+     * Ubah biodata. Foto lama dihapus hanya jika foto baru diunggah.
+     */
+    public function update(BiodataRequest $request, Biodata $biodata)
+    {
+        $data = $request->validated();
+
+        if ($request->hasFile('foto')) {
+            if ($biodata->foto && Storage::disk('public')->exists($biodata->foto)) {
+                Storage::disk('public')->delete($biodata->foto);
+            }
+            $data['foto'] = $request->file('foto')->store('foto-biodata', 'public');
+        }
+
+        $biodata->update($data);
+
+        return redirect()->route('biodata.index')->with('success', 'Data biodata berhasil diubah.');
+    }
+
+    public function destroy(Biodata $biodata)
+    {
+        if ($biodata->foto && Storage::disk('public')->exists($biodata->foto)) {
+            Storage::disk('public')->delete($biodata->foto);
+        }
+
+        $biodata->delete();
+
+        return redirect()->route('biodata.index')->with('success', 'Data biodata berhasil dihapus.');
+    }
+
+    private function programStudi(): array
+    {
+        return [
+            'TI' => 'Teknik Informatika',
+            'SI' => 'Sistem Informasi',
+            'MI' => 'Manajemen Informatika',
+        ];
+    }
+}
+
+
+##############################################################################
+FILE: app/Http/Requests/BiodataRequest.php
+##############################################################################
+<?php
+
+namespace App\Http\Requests;
+
+use App\Models\Biodata;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class BiodataRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return auth()->check();
+    }
+
+    /**
+     * Aturan validasi terpusat untuk Tambah dan Ubah biodata.
+     */
+    public function rules(): array
+    {
+        $biodata = $this->route('biodata');
+        $nimRule = Rule::unique('biodatas', 'nim');
+
+        // Saat update, NIM milik data yang sedang diedit tidak boleh dianggap duplikat.
+        if ($biodata instanceof Biodata) {
+            $nimRule->ignore($biodata->id);
+        }
+
+        return [
+            'nim'           => ['required', 'string', 'max:20', $nimRule],
+            'nama_lengkap'  => ['required', 'string', 'max:100'],
+            'program_studi' => ['required', 'in:TI,SI,MI'],
+            'jenis_kelamin' => ['required', 'in:L,P'],
+            'tanggal_lahir' => ['required', 'date', 'before:today'],
+            'no_hp'         => ['required', 'string', 'max:15', 'regex:/^[0-9]+$/'],
+            'alamat'        => ['required', 'string', 'max:1000'],
+            'foto'          => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'nim.required' => 'NIM wajib diisi.',
+            'nim.max' => 'NIM maksimal 20 karakter.',
+            'nim.unique' => 'NIM tersebut sudah terdaftar.',
+            'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
+            'nama_lengkap.max' => 'Nama lengkap maksimal 100 karakter.',
+            'program_studi.required' => 'Program studi wajib dipilih.',
+            'program_studi.in' => 'Program studi tidak valid.',
+            'jenis_kelamin.required' => 'Jenis kelamin wajib dipilih.',
+            'jenis_kelamin.in' => 'Jenis kelamin tidak valid.',
+            'tanggal_lahir.required' => 'Tanggal lahir wajib diisi.',
+            'tanggal_lahir.date' => 'Tanggal lahir tidak valid.',
+            'tanggal_lahir.before' => 'Tanggal lahir harus sebelum hari ini.',
+            'no_hp.required' => 'Nomor HP wajib diisi.',
+            'no_hp.max' => 'Nomor HP maksimal 15 karakter.',
+            'no_hp.regex' => 'Nomor HP hanya boleh berisi angka.',
+            'alamat.required' => 'Alamat wajib diisi.',
+            'foto.image' => 'File foto harus berupa gambar.',
+            'foto.mimes' => 'Format foto harus jpg, jpeg, atau png.',
+            'foto.max' => 'Ukuran foto maksimal 2MB.',
+        ];
+    }
+}
+
+
+##############################################################################
+FILE: app/Models/Biodata.php
+##############################################################################
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Biodata extends Model
+{
+    use HasFactory;
+
+    /**
+     * Field yang boleh diisi secara massal (anti mass assignment).
+     */
+    protected $fillable = [
+        'user_id',
+        'nim',
+        'nama_lengkap',
+        'program_studi',
+        'jenis_kelamin',
+        'tanggal_lahir',
+        'no_hp',
+        'alamat',
+        'foto',
+    ];
+
+    protected $casts = [
+        'tanggal_lahir' => 'date',
+    ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function getProgramStudiLengkapAttribute(): string
+    {
+        return [
+            'TI' => 'Teknik Informatika',
+            'SI' => 'Sistem Informasi',
+            'MI' => 'Manajemen Informatika',
+        ][$this->program_studi] ?? $this->program_studi;
+    }
+
+    public function getJenisKelaminLengkapAttribute(): string
+    {
+        return $this->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan';
+    }
+}
+
+
+##############################################################################
+FILE: database/migrations/2026_12_05_000000_create_biodatas_table.php
+##############################################################################
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('biodatas', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->string('nim', 20)->unique();
+            $table->string('nama_lengkap', 100);
+            $table->string('program_studi', 50);
+            $table->enum('jenis_kelamin', ['L', 'P']);
+            $table->date('tanggal_lahir');
+            $table->string('no_hp', 15);
+            $table->text('alamat');
+            $table->string('foto', 255)->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('biodatas');
+    }
+};
+
+
+##############################################################################
+FILE: database/seeders/DatabaseSeeder.php
+##############################################################################
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Biodata;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+
+class DatabaseSeeder extends Seeder
+{
+    /**
+     * Akun demo: mahasiswa@example.com / password123
+     */
+    public function run(): void
+    {
+        $user = User::firstOrCreate(
+            ['email' => 'mahasiswa@example.com'],
+            [
+                'name' => 'Mahasiswa D3',
+                'password' => Hash::make('password123'),
+            ]
+        );
+
+        $data = [
+            [
+                'nim' => 'D32021001',
+                'nama_lengkap' => 'Andi Pratama',
+                'program_studi' => 'TI',
+                'jenis_kelamin' => 'L',
+                'tanggal_lahir' => '2003-04-15',
+                'no_hp' => '081234567890',
+                'alamat' => 'Jl. Merdeka No. 12, Bandung',
+            ],
+            [
+                'nim' => 'D32021002',
+                'nama_lengkap' => 'Siti Nurhaliza',
+                'program_studi' => 'SI',
+                'jenis_kelamin' => 'P',
+                'tanggal_lahir' => '2004-07-22',
+                'no_hp' => '085678901234',
+                'alamat' => 'Jl. Cendana No. 8, Bandung',
+            ],
+            [
+                'nim' => 'D32021003',
+                'nama_lengkap' => 'Rizky Ramadhan',
+                'program_studi' => 'MI',
+                'jenis_kelamin' => 'L',
+                'tanggal_lahir' => '2003-11-05',
+                'no_hp' => '082112345678',
+                'alamat' => 'Jl. Melati No. 21, Bandung',
+            ],
+        ];
+
+        foreach ($data as $item) {
+            Biodata::firstOrCreate(
+                ['nim' => $item['nim']],
+                $item + ['user_id' => $user->id]
+            );
+        }
+    }
+}
+
+
+##############################################################################
+FILE: resources/views/layouts/app.blade.php
+##############################################################################
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield('title', 'Portal Biodata Mahasiswa')</title>
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+</head>
+<body>
+    @auth
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="{{ route('biodata.index') }}" class="brand">
+                <span class="brand-mark">D3</span>
+                <span class="brand-text">Portal Profil & Biodata Mahasiswa</span>
+            </a>
+            <div class="topbar-right">
+                <span class="user-chip">{{ Auth::user()->name }}</span>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="btn btn-ghost btn-sm">Logout</button>
+                </form>
+            </div>
+        </div>
+    </header>
+    @endauth
+
+    <main class="container">
+        @if (session('success'))
+            <div class="alert alert-success" role="alert">{{ session('success') }}</div>
+        @endif
+
+        @yield('content')
+    </main>
+
+    <footer class="footer">
+        <span>Portal Profil & Biodata Mahasiswa Diploma III</span>
+        <span>UTS Pemrograman Web</span>
+    </footer>
+</body>
+</html>
+
+
+##############################################################################
+FILE: resources/views/auth/login.blade.php
+##############################################################################
+@extends('layouts.app')
+
+@section('title', 'Masuk — Portal Biodata')
+
+@section('content')
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-head">
+            <span class="brand-mark brand-mark-lg">D3</span>
+            <h1>Portal Biodata Mahasiswa</h1>
+            <p>Diploma III &mdash; silakan masuk untuk mengelola biodata.</p>
+        </div>
+
+        @if ($errors->any())
+            <div class="alert alert-error" role="alert">
+                <strong>Login gagal.</strong> Periksa kembali email dan password Anda.
+            </div>
+        @endif
+
+        <form method="POST" action="{{ route('login.post') }}" class="form-stack">
+            @csrf
+
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" type="email" name="email" value="{{ old('email') }}"
+                       placeholder="nama@email.com" autocomplete="username" required autofocus>
+                @error('email')
+                    <small class="field-error">{{ $message }}</small>
+                @enderror
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" type="password" name="password"
+                       placeholder="Masukkan password" autocomplete="current-password" required>
+                @error('password')
+                    <small class="field-error">{{ $message }}</small>
+                @enderror
+            </div>
+
+            <label class="checkbox">
+                <input type="checkbox" name="remember" value="1" {{ old('remember') ? 'checked' : '' }}>
+                <span>Ingat sesi saya</span>
+            </label>
+
+            <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+        </form>
+
+        <p class="auth-hint">Akun demo: <code>mahasiswa@example.com</code> / <code>password123</code></p>
+    </div>
+</div>
+@endsection
+
+
+##############################################################################
+FILE: resources/views/biodata/index.blade.php
+##############################################################################
+@extends('layouts.app')
+
+@section('title', 'Data Biodata — Portal Mahasiswa')
+
+@section('content')
+<div class="page-head">
+    <div>
+        <h1>Data Biodata Mahasiswa</h1>
+        <p>Kelola profil mahasiswa Diploma III.</p>
+    </div>
+    <a href="{{ route('biodata.create') }}" class="btn btn-primary">+ Tambah Biodata</a>
+</div>
+
+<form method="GET" action="{{ route('biodata.index') }}" class="search-form">
+    <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari NIM, nama, atau program studi...">
+    <button type="submit" class="btn btn-ghost">Cari</button>
+    @if (request('q'))
+        <a href="{{ route('biodata.index') }}" class="btn btn-ghost">Reset</a>
+    @endif
+</form>
+
+@if ($biodatas->isEmpty())
+    <div class="empty">Belum ada biodata. Klik <strong>+ Tambah Biodata</strong> untuk membuat data pertama.</div>
+@else
+    <div class="grid-cards">
+        @foreach ($biodatas as $biodata)
+            <article class="card">
+                <div class="card-top">
+                    @if ($biodata->foto)
+                        <img class="avatar" src="{{ asset('storage/'.$biodata->foto) }}" alt="Foto {{ $biodata->nama_lengkap }}">
+                    @else
+                        <div class="avatar avatar-placeholder">{{ strtoupper(substr($biodata->nama_lengkap, 0, 1)) }}</div>
+                    @endif
+                    <div>
+                        <div class="card-name">{{ $biodata->nama_lengkap }}</div>
+                        <div class="card-nim">NIM: {{ $biodata->nim }}</div>
+                    </div>
+                </div>
+
+                <div class="badges">
+                    <span class="badge badge-prodi">{{ $biodata->program_studi }} &middot; {{ $biodata->program_studi_lengkap }}</span>
+                    <span class="badge badge-jk">{{ $biodata->jenis_kelamin_lengkap }}</span>
+                </div>
+
+                <dl class="detail-list">
+                    <div><dt>Tanggal Lahir</dt><dd>{{ $biodata->tanggal_lahir?->format('d M Y') }}</dd></div>
+                    <div><dt>No. HP</dt><dd>{{ $biodata->no_hp }}</dd></div>
+                    <div><dt>Alamat</dt><dd>{{ \Illuminate\Support\Str::limit($biodata->alamat, 45) }}</dd></div>
+                </dl>
+
+                <div class="card-actions">
+                    <a href="{{ route('biodata.show', $biodata) }}" class="btn btn-ghost btn-sm">Detail</a>
+                    <a href="{{ route('biodata.edit', $biodata) }}" class="btn btn-warning btn-sm">Edit</a>
+                    <form method="POST" action="{{ route('biodata.destroy', $biodata) }}"
+                          onsubmit="return confirm('Yakin ingin menghapus biodata {{ $biodata->nama_lengkap }}?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                    </form>
+                </div>
+            </article>
+        @endforeach
+    </div>
+
+    {{ $biodatas->links() }}
+@endif
+@endsection
+
+
+##############################################################################
+FILE: resources/views/biodata/create.blade.php
+##############################################################################
+@extends('layouts.app')
+
+@section('title', 'Tambah Biodata')
+
+@section('content')
+<div class="page-head">
+    <div>
+        <h1>Tambah Biodata</h1>
+        <p>Lengkapi formulir di bawah untuk menyimpan data mahasiswa.</p>
+    </div>
+    <a href="{{ route('biodata.index') }}" class="btn btn-ghost">&larr; Kembali</a>
+</div>
+
+<div class="panel">
+    <form method="POST" action="{{ route('biodata.store') }}" enctype="multipart/form-data" class="form-stack">
+        @csrf
+        @include('biodata._form')
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Simpan Biodata</button>
+            <a href="{{ route('biodata.index') }}" class="btn btn-ghost">Batal</a>
+        </div>
+    </form>
+</div>
+@endsection
+
+
+##############################################################################
+FILE: resources/views/biodata/edit.blade.php
+##############################################################################
+@extends('layouts.app')
+
+@section('title', 'Ubah Biodata')
+
+@section('content')
+<div class="page-head">
+    <div>
+        <h1>Ubah Biodata</h1>
+        <p>Perbarui data <strong>{{ $biodata->nama_lengkap }}</strong> (NIM {{ $biodata->nim }}).</p>
+    </div>
+    <a href="{{ route('biodata.index') }}" class="btn btn-ghost">&larr; Kembali</a>
+</div>
+
+<div class="panel">
+    <form method="POST" action="{{ route('biodata.update', $biodata) }}" enctype="multipart/form-data" class="form-stack">
+        @csrf
+        @method('PUT')
+        @include('biodata._form')
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+            <a href="{{ route('biodata.index') }}" class="btn btn-ghost">Batal</a>
+        </div>
+    </form>
+</div>
+@endsection
+
+
+##############################################################################
+FILE: resources/views/biodata/show.blade.php
+##############################################################################
+@extends('layouts.app')
+
+@section('title', 'Detail Biodata')
+
+@section('content')
+<div class="page-head">
+    <div>
+        <h1>Detail Biodata</h1>
+        <p>Data lengkap mahasiswa.</p>
+    </div>
+    <a href="{{ route('biodata.index') }}" class="btn btn-ghost">&larr; Kembali ke Daftar</a>
+</div>
+
+<div class="detail-card">
+    <div class="detail-photo">
+        @if ($biodata->foto)
+            <img src="{{ asset('storage/'.$biodata->foto) }}" alt="Foto {{ $biodata->nama_lengkap }}">
+        @else
+            <div class="avatar-placeholder" style="aspect-ratio:3/4;font-size:52px;border-radius:12px;">
+                {{ strtoupper(substr($biodata->nama_lengkap, 0, 1)) }}
+            </div>
+        @endif
+    </div>
+
+    <div>
+        <table class="detail-table">
+            <tr><th>NIM</th><td>{{ $biodata->nim }}</td></tr>
+            <tr><th>Nama Lengkap</th><td>{{ $biodata->nama_lengkap }}</td></tr>
+            <tr><th>Program Studi</th><td>{{ $biodata->program_studi }} &mdash; {{ $biodata->program_studi_lengkap }}</td></tr>
+            <tr><th>Jenis Kelamin</th><td>{{ $biodata->jenis_kelamin_lengkap }}</td></tr>
+            <tr><th>Tanggal Lahir</th><td>{{ $biodata->tanggal_lahir?->format('d F Y') }}</td></tr>
+            <tr><th>No. HP / WhatsApp</th><td>{{ $biodata->no_hp }}</td></tr>
+            <tr><th>Alamat</th><td>{{ $biodata->alamat }}</td></tr>
+            <tr><th>Dibuat</th><td>{{ $biodata->created_at?->format('d M Y H:i') }}</td></tr>
+        </table>
+
+        <div class="form-actions">
+            <a href="{{ route('biodata.edit', $biodata) }}" class="btn btn-warning">Edit</a>
+            <form method="POST" action="{{ route('biodata.destroy', $biodata) }}"
+                  onsubmit="return confirm('Yakin ingin menghapus biodata {{ $biodata->nama_lengkap }}?')">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-danger">Hapus</button>
+            </form>
+        </div>
+    </div>
+</div>
+@endsection
+
+
+##############################################################################
+FILE: resources/views/biodata/_form.blade.php
+##############################################################################
+<div class="form-grid">
+    <div class="field">
+        <label for="nim">NIM <span class="required">*</span></label>
+        <input id="nim" type="text" name="nim" maxlength="20"
+               value="{{ old('nim', $biodata->nim ?? '') }}" placeholder="Contoh: D32021001" required>
+        @error('nim') <small class="field-error">{{ $message }}</small> @enderror
+    </div>
+
+    <div class="field">
+        <label for="nama_lengkap">Nama Lengkap <span class="required">*</span></label>
+        <input id="nama_lengkap" type="text" name="nama_lengkap" maxlength="100"
+               value="{{ old('nama_lengkap', $biodata->nama_lengkap ?? '') }}" placeholder="Nama lengkap mahasiswa" required>
+        @error('nama_lengkap') <small class="field-error">{{ $message }}</small> @enderror
+    </div>
+
+    <div class="field">
+        <label for="program_studi">Program Studi <span class="required">*</span></label>
+        <select id="program_studi" name="program_studi" required>
+            <option value="">-- Pilih Program Studi --</option>
+            @foreach ($programStudi as $kode => $nama)
+                <option value="{{ $kode }}" {{ old('program_studi', $biodata->program_studi ?? '') === $kode ? 'selected' : '' }}>
+                    {{ $nama }} ({{ $kode }})
+                </option>
+            @endforeach
+        </select>
+        @error('program_studi') <small class="field-error">{{ $message }}</small> @enderror
+    </div>
+
+    <div class="field">
+        <label for="tanggal_lahir">Tanggal Lahir <span class="required">*</span></label>
+        <input id="tanggal_lahir" type="date" name="tanggal_lahir"
+               value="{{ old('tanggal_lahir', isset($biodata) && $biodata->tanggal_lahir ? $biodata->tanggal_lahir->format('Y-m-d') : '') }}" required>
+        @error('tanggal_lahir') <small class="field-error">{{ $message }}</small> @enderror
+    </div>
+
+    <fieldset class="field fieldset">
+        <legend>Jenis Kelamin <span class="required">*</span></legend>
+        <div class="radio-row">
+            @foreach (['L' => 'Laki-laki', 'P' => 'Perempuan'] as $kode => $label)
+                <label class="radio">
+                    <input type="radio" name="jenis_kelamin" value="{{ $kode }}"
+                           {{ old('jenis_kelamin', $biodata->jenis_kelamin ?? '') === $kode ? 'checked' : '' }} required>
+                    <span>{{ $label }}</span>
+                </label>
+            @endforeach
+        </div>
+        @error('jenis_kelamin') <small class="field-error">{{ $message }}</small> @enderror
+    </fieldset>
+
+    <div class="field">
+        <label for="no_hp">Nomor HP / WhatsApp <span class="required">*</span></label>
+        <input id="no_hp" type="text" name="no_hp" maxlength="15"
+               value="{{ old('no_hp', $biodata->no_hp ?? '') }}" placeholder="08xxxxxxxxxx" required>
+        @error('no_hp') <small class="field-error">{{ $message }}</small> @enderror
+    </div>
+
+    <div class="field field-full">
+        <label for="alamat">Alamat Domisili <span class="required">*</span></label>
+        <textarea id="alamat" name="alamat" rows="4" maxlength="1000"
+                  placeholder="Alamat lengkap" required>{{ old('alamat', $biodata->alamat ?? '') }}</textarea>
+        @error('alamat') <small class="field-error">{{ $message }}</small> @enderror
+    </div>
+
+    <div class="field field-full">
+        <label for="foto">Foto Profil</label>
+        <div class="dropzone">
+            <input id="foto" type="file" name="foto" accept="image/jpeg,image/jpg,image/png">
+            <p>JPG, JPEG, atau PNG &middot; maksimal 2MB</p>
+        </div>
+        @if (isset($biodata) && $biodata->foto)
+            <div class="current-photo">
+                <img src="{{ asset('storage/'.$biodata->foto) }}" alt="Foto saat ini">
+                <span>Foto saat ini (akan diganti jika upload baru)</span>
+            </div>
+        @endif
+        @error('foto') <small class="field-error">{{ $message }}</small> @enderror
+    </div>
+</div>

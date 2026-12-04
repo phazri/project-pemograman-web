@@ -24,7 +24,7 @@ class DatabaseSeeder extends Seeder
 
         $data = [
             [
-                'nim' => 'D32021001',
+                'nim' => '32021001',
                 'nama_lengkap' => 'Andi Pratama',
                 'program_studi' => 'TI',
                 'jenis_kelamin' => 'L',
@@ -33,7 +33,7 @@ class DatabaseSeeder extends Seeder
                 'alamat' => 'Jl. Merdeka No. 12, Bandung',
             ],
             [
-                'nim' => 'D32021002',
+                'nim' => '32021002',
                 'nama_lengkap' => 'Siti Nurhaliza',
                 'program_studi' => 'SI',
                 'jenis_kelamin' => 'P',
@@ -42,7 +42,7 @@ class DatabaseSeeder extends Seeder
                 'alamat' => 'Jl. Cendana No. 8, Bandung',
             ],
             [
-                'nim' => 'D32021003',
+                'nim' => '32021003',
                 'nama_lengkap' => 'Rizky Ramadhan',
                 'program_studi' => 'MI',
                 'jenis_kelamin' => 'L',

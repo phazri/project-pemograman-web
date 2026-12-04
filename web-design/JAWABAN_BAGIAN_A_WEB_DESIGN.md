@@ -83,7 +83,7 @@ Berikan jarak 24–32px antar section dan judul section yang lebih menonjol (Sub
 ### Kelemahan 2 — Placeholder sebagai pengganti label
 Placeholder hilang begitu pengguna mengetik, kontrasnya biasanya rendah, dan tidak terbaca oleh pembaca layar. Pengguna bisa lupa field tersebut berisi apa.
 
-**Perbaikan:** Gunakan **label permanen di atas input** (ukuran 14px, semi-bold, warna `#0F172A`). Placeholder hanya boleh berisi contoh format, misalnya `Contoh: D32021001` atau `08xxxxxxxxxx`, dengan warna yang masih cukup kontras.
+**Perbaikan:** Gunakan **label permanen di atas input** (ukuran 14px, semi-bold, warna `#0F172A`). Placeholder hanya boleh berisi contoh format, misalnya `Contoh: 32021001` atau `08xxxxxxxxxx`, dengan warna yang masih cukup kontras.
 
 ### Kelemahan 3 — Tidak ada pesan validasi saat field wajib kosong
 Pengguna baru mengetahui kesalahan setelah menekan tombol kirim, atau bahkan tidak tahu sama sekali mengapa data gagal disimpan.

@@ -16,7 +16,7 @@
   <text x="350" y="240" font-size="14" font-weight="600" fill="#0F172A">NIM <tspan fill="#DC2626">*</tspan></text>
   <text x="730" y="240" font-size="14" font-weight="600" fill="#0F172A">Nama Lengkap <tspan fill="#DC2626">*</tspan></text>
   <rect x="350" y="250" width="340" height="44" rx="9" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>
-  <text x="363" y="278" font-size="13" fill="#64748B">D32021001</text>
+  <text x="363" y="278" font-size="13" fill="#64748B">32021001</text>
   <rect x="730" y="250" width="340" height="44" rx="9" fill="#FFFFFF" stroke="#E2E8F0"/>
   <text x="743" y="278" font-size="13" fill="#94A3B8">Nama lengkap mahasiswa</text>
   <text x="350" y="312" font-size="12" fill="#DC2626">✕ NIM tersebut sudah terdaftar.</text>

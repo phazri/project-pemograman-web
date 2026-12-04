@@ -147,7 +147,7 @@ Tampilkan **contoh state error**: alert merah "Login gagal. Periksa kembali emai
 | Isi kartu | avatar 56×56, nama (Subheading/S1), NIM (Caption), badge prodi + JK, 3 baris detail, tombol Detail/Edit/Hapus | sama |
 
 Tampilkan minimal 3–6 kartu dengan data:
-`D32021001 — Andi Pratama — TI — L`, `D32021002 — Siti Nurhaliza — SI — P`, `D32021003 — Rizky Ramadhan — MI — L`.
+`32021001 — Andi Pratama — TI — L`, `32021002 — Siti Nurhaliza — SI — P`, `32021003 — Rizky Ramadhan — MI — L`.
 
 ### 5.3 Form Biodata (Tambah & Edit)
 | Item | Desktop | Mobile |

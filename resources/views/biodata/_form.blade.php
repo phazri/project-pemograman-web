@@ -1,8 +1,9 @@
 <div class="form-grid">
     <div class="field">
         <label for="nim">NIM <span class="required">*</span></label>
-        <input id="nim" type="text" name="nim" maxlength="20"
-               value="{{ old('nim', $biodata->nim ?? '') }}" placeholder="Contoh: D32021001" required>
+        <input id="nim" type="text" name="nim" maxlength="20" inputmode="numeric" pattern="[0-9]*"
+               oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+               value="{{ old('nim', $biodata->nim ?? '') }}" placeholder="Contoh: 32021001" required>
         @error('nim') <small class="field-error">{{ $message }}</small> @enderror
     </div>
 
@@ -49,7 +50,8 @@
 
     <div class="field">
         <label for="no_hp">Nomor HP / WhatsApp <span class="required">*</span></label>
-        <input id="no_hp" type="text" name="no_hp" maxlength="15"
+        <input id="no_hp" type="text" name="no_hp" maxlength="15" inputmode="numeric" pattern="[0-9]*"
+               oninput="this.value = this.value.replace(/[^0-9]/g, '')"
                value="{{ old('no_hp', $biodata->no_hp ?? '') }}" placeholder="08xxxxxxxxxx" required>
         @error('no_hp') <small class="field-error">{{ $message }}</small> @enderror
     </div>

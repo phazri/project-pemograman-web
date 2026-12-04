@@ -27,7 +27,7 @@ class BiodataRequest extends FormRequest
         }
 
         return [
-            'nim'           => ['required', 'string', 'max:20', $nimRule],
+            'nim'           => ['required', 'string', 'max:20', 'regex:/^[0-9]+$/', $nimRule],
             'nama_lengkap'  => ['required', 'string', 'max:100'],
             'program_studi' => ['required', 'in:TI,SI,MI'],
             'jenis_kelamin' => ['required', 'in:L,P'],
@@ -43,6 +43,7 @@ class BiodataRequest extends FormRequest
         return [
             'nim.required' => 'NIM wajib diisi.',
             'nim.max' => 'NIM maksimal 20 karakter.',
+            'nim.regex' => 'NIM hanya boleh berisi angka.',
             'nim.unique' => 'NIM tersebut sudah terdaftar.',
             'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
             'nama_lengkap.max' => 'Nama lengkap maksimal 100 karakter.',

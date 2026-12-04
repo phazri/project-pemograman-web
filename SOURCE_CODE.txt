@@ -239,7 +239,7 @@ class BiodataRequest extends FormRequest
         }
 
         return [
-            'nim'           => ['required', 'string', 'max:20', $nimRule],
+            'nim'           => ['required', 'string', 'max:20', 'regex:/^[0-9]+$/', $nimRule],
             'nama_lengkap'  => ['required', 'string', 'max:100'],
             'program_studi' => ['required', 'in:TI,SI,MI'],
             'jenis_kelamin' => ['required', 'in:L,P'],
@@ -255,6 +255,7 @@ class BiodataRequest extends FormRequest
         return [
             'nim.required' => 'NIM wajib diisi.',
             'nim.max' => 'NIM maksimal 20 karakter.',
+            'nim.regex' => 'NIM hanya boleh berisi angka.',
             'nim.unique' => 'NIM tersebut sudah terdaftar.',
             'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
             'nama_lengkap.max' => 'Nama lengkap maksimal 100 karakter.',
@@ -396,7 +397,7 @@ class DatabaseSeeder extends Seeder
 
         $data = [
             [
-                'nim' => 'D32021001',
+                'nim' => '32021001',
                 'nama_lengkap' => 'Andi Pratama',
                 'program_studi' => 'TI',
                 'jenis_kelamin' => 'L',
@@ -405,7 +406,7 @@ class DatabaseSeeder extends Seeder
                 'alamat' => 'Jl. Merdeka No. 12, Bandung',
             ],
             [
-                'nim' => 'D32021002',
+                'nim' => '32021002',
                 'nama_lengkap' => 'Siti Nurhaliza',
                 'program_studi' => 'SI',
                 'jenis_kelamin' => 'P',
@@ -414,7 +415,7 @@ class DatabaseSeeder extends Seeder
                 'alamat' => 'Jl. Cendana No. 8, Bandung',
             ],
             [
-                'nim' => 'D32021003',
+                'nim' => '32021003',
                 'nama_lengkap' => 'Rizky Ramadhan',
                 'program_studi' => 'MI',
                 'jenis_kelamin' => 'L',
@@ -729,8 +730,9 @@ FILE: resources/views/biodata/_form.blade.php
 <div class="form-grid">
     <div class="field">
         <label for="nim">NIM <span class="required">*</span></label>
-        <input id="nim" type="text" name="nim" maxlength="20"
-               value="{{ old('nim', $biodata->nim ?? '') }}" placeholder="Contoh: D32021001" required>
+        <input id="nim" type="text" name="nim" maxlength="20" inputmode="numeric" pattern="[0-9]*"
+               oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+               value="{{ old('nim', $biodata->nim ?? '') }}" placeholder="Contoh: 32021001" required>
         @error('nim') <small class="field-error">{{ $message }}</small> @enderror
     </div>
 
@@ -777,7 +779,8 @@ FILE: resources/views/biodata/_form.blade.php
 
     <div class="field">
         <label for="no_hp">Nomor HP / WhatsApp <span class="required">*</span></label>
-        <input id="no_hp" type="text" name="no_hp" maxlength="15"
+        <input id="no_hp" type="text" name="no_hp" maxlength="15" inputmode="numeric" pattern="[0-9]*"
+               oninput="this.value = this.value.replace(/[^0-9]/g, '')"
                value="{{ old('no_hp', $biodata->no_hp ?? '') }}" placeholder="08xxxxxxxxxx" required>
         @error('no_hp') <small class="field-error">{{ $message }}</small> @enderror
     </div>

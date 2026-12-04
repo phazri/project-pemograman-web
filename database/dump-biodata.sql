@@ -54,14 +54,14 @@ CREATE TABLE `sessions` (
 --
 -- Dumping data for table `users`
 --
-INSERT INTO `users` (id, name, email, email_verified_at, password, remember_token, created_at, updated_at) VALUES (1, 'Mahasiswa D3', 'mahasiswa@example.com', NULL, '$2y$12$AZeDnJ9wMnCVP6zlWZNtJ.eBWCsT/lKWh6SbuRk8CmWeZ4SMfnw9K', NULL, '2026-12-04 16:33:20', '2026-12-04 16:33:20');
+INSERT INTO `users` (id, name, email, email_verified_at, password, remember_token, created_at, updated_at) VALUES (1, 'Mahasiswa D3', 'mahasiswa@example.com', NULL, '$2y$12$W4dVgZsubIdtdw0/uYX9R.vTHp8eOVBWccAp2EA7aQp0m3nCJ4yO2', NULL, '2026-12-04 19:09:26', '2026-12-04 19:09:26');
 
 --
 -- Dumping data for table `biodatas`
 --
-INSERT INTO `biodatas` (id, user_id, nim, nama_lengkap, program_studi, jenis_kelamin, tanggal_lahir, no_hp, alamat, foto, created_at, updated_at) VALUES (1, 1, 'D32021001', 'Andi Pratama', 'TI', 'L', '2003-04-15', '081234567890', 'Jl. Merdeka No. 12, Bandung', NULL, '2026-12-04 16:33:20', '2026-12-04 16:33:20');
-INSERT INTO `biodatas` (id, user_id, nim, nama_lengkap, program_studi, jenis_kelamin, tanggal_lahir, no_hp, alamat, foto, created_at, updated_at) VALUES (2, 1, 'D32021002', 'Siti Nurhaliza', 'SI', 'P', '2004-07-22', '085678901234', 'Jl. Cendana No. 8, Bandung', NULL, '2026-12-04 16:33:20', '2026-12-04 16:33:20');
-INSERT INTO `biodatas` (id, user_id, nim, nama_lengkap, program_studi, jenis_kelamin, tanggal_lahir, no_hp, alamat, foto, created_at, updated_at) VALUES (3, 1, 'D32021003', 'Rizky Ramadhan', 'MI', 'L', '2003-11-05', '082112345678', 'Jl. Melati No. 21, Bandung', NULL, '2026-12-04 16:33:20', '2026-12-04 16:33:20');
+INSERT INTO `biodatas` (id, user_id, nim, nama_lengkap, program_studi, jenis_kelamin, tanggal_lahir, no_hp, alamat, foto, created_at, updated_at) VALUES (1, 1, '32021001', 'Andi Pratama', 'TI', 'L', '2003-04-15', '081234567890', 'Jl. Merdeka No. 12, Bandung', NULL, '2026-12-04 19:09:26', '2026-12-04 19:09:26');
+INSERT INTO `biodatas` (id, user_id, nim, nama_lengkap, program_studi, jenis_kelamin, tanggal_lahir, no_hp, alamat, foto, created_at, updated_at) VALUES (2, 1, '32021002', 'Siti Nurhaliza', 'SI', 'P', '2004-07-22', '085678901234', 'Jl. Cendana No. 8, Bandung', NULL, '2026-12-04 19:09:26', '2026-12-04 19:09:26');
+INSERT INTO `biodatas` (id, user_id, nim, nama_lengkap, program_studi, jenis_kelamin, tanggal_lahir, no_hp, alamat, foto, created_at, updated_at) VALUES (3, 1, '32021003', 'Rizky Ramadhan', 'MI', 'L', '2003-11-05', '082112345678', 'Jl. Melati No. 21, Bandung', NULL, '2026-12-04 19:09:26', '2026-12-04 19:09:26');
 
 -- Session sengaja tidak diekspor (data sensitif & bersifat sementara).
 SET FOREIGN_KEY_CHECKS=1;
